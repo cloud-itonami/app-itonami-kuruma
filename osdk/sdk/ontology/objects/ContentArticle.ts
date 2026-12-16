@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KeywordMapEntry } from './KeywordMapEntry.js';
-import type { ExecutionTask } from './ExecutionTask.js';
+import type { SourceFeed } from './SourceFeed.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,38 +18,47 @@ import type {
 
 export namespace ContentArticle {
   export type PropertyKeys =
+    | 'bodyWordCount'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'draftStatus'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isAiGenerated'
+    | 'ontologyVerificationState'
     | 'publishedAt'
-    | 'seoChecklistPassed'
+    | 'publishStatus'
+    | 'repositoryAnchorId'
     | 'slug'
     | 'title'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wordCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly drivingKeywordEntry: $SingleLinkAccessor<KeywordMapEntry>;
-    readonly trackingTask: $SingleLinkAccessor<ExecutionTask>;
+    readonly sourceKeywordEntry: $SingleLinkAccessor<KeywordMapEntry>;
+    readonly validatingSourceFeed: $SingleLinkAccessor<SourceFeed>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'BodyWordCount'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly bodyWordCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DraftStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly draftStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -77,15 +86,33 @@ export namespace ContentArticle {
     /**
      *   property status: active
      *
+     *   display name: 'IsAiGenerated'
+     */
+    readonly isAiGenerated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeoChecklistPassed'
+     *   display name: 'PublishStatus'
      */
-    readonly seoChecklistPassed: $PropType['boolean'] | undefined;
+    readonly publishStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +137,6 @@ export namespace ContentArticle {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WordCount'
-     */
-    readonly wordCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +167,7 @@ export interface ContentArticle extends $ObjectTypeDefinition {
     strictProps: ContentArticle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ContentArticle';
-    description: 'An auto-generated or manually curated article produced by the generate_articles.mjs pipeline for a specific keyword cluster.';
+    description: 'A published or draft content article generated for the Itonami Kuruma platform.';
     displayName: 'Content Article';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface ContentArticle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      drivingKeywordEntry: $ObjectMetadata.Link<KeywordMapEntry, false>;
-      trackingTask: $ObjectMetadata.Link<ExecutionTask, false>;
+      sourceKeywordEntry: $ObjectMetadata.Link<KeywordMapEntry, false>;
+      validatingSourceFeed: $ObjectMetadata.Link<SourceFeed, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,15 +192,21 @@ export interface ContentArticle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'BodyWordCount'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      bodyWordCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DraftStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      draftStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,15 +234,33 @@ export interface ContentArticle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsAiGenerated'
+       */
+      isAiGenerated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeoChecklistPassed'
+       *   display name: 'PublishStatus'
        */
-      seoChecklistPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      publishStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,12 +285,6 @@ export interface ContentArticle extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WordCount'
-       */
-      wordCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.ContentArticle';
     status: 'ACTIVE';

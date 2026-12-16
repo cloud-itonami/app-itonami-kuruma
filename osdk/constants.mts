@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-kuruma" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-kuruma-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.kurumavehiclecontentops" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamikurumaontology" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiKuruma" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Kuruma Vehicle Content Operations" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for managing Japanese automotive vehicle models, keyword-driven content generation pipelines, and KPI tracking for the Itonami Kuruma platform." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/kuruma-vehicle-content-ops-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Kuruma Content & KPI Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the Itonami Kuruma automotive content platform, managing vehicle models, keyword maps, content articles, source feeds, weekly KPI records, and execution tasks." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiKurumaOntologyToRepositoryAnchor",
+    "fromObject": "VehicleModel",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiKurumaOntologyToCanonicalParent",
+    "fromObject": "VehicleModel",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 5 as const;
+export const SDK_PACKAGE_NAME = "@itonami/itonami-kuruma-ontology-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -20,8 +42,8 @@ export const OBJECT_TYPE_PRIMARY_KEYS = {
   "VehicleModel": "entityId",
   "KeywordMapEntry": "entityId",
   "ContentArticle": "entityId",
-  "KpiWeeklyRecord": "entityId",
   "SourceFeed": "entityId",
+  "KpiWeeklyRecord": "entityId",
   "ExecutionTask": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
@@ -37,12 +59,16 @@ export const ACTION_BINDINGS = {
     "objectType": "ContentArticle",
     "primaryKey": "entityId"
   },
+  "verify-source-feed": {
+    "objectType": "SourceFeed",
+    "primaryKey": "entityId"
+  },
   "capture-weekly-kpi": {
     "objectType": "KpiWeeklyRecord",
     "primaryKey": "entityId"
   },
-  "verify-source-feed": {
-    "objectType": "SourceFeed",
+  "initiate-execution-task": {
+    "objectType": "ExecutionTask",
     "primaryKey": "entityId"
   }
 } as const;

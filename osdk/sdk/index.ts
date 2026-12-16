@@ -1,6 +1,7 @@
 export {
   captureWeeklyKpi,
   generateKeywordCluster,
+  initiateExecutionTask,
   publishContentArticle,
   seedVehicleModel,
   verifySourceFeed,
@@ -13,8 +14,10 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ContentArticle,
   ExecutionTask,
+  RepositoryAnchor,
   KeywordMapEntry,
   KpiWeeklyRecord,
+  SekaiShushuDomain,
   SourceFeed,
   VehicleModel,
 } from './ontology/objects.js';

@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace seedVehicleModel {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    displacementCc: {
+      displayName: 'DisplacementCc';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,23 +59,11 @@ export namespace seedVehicleModel {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isDiscontinued: {
+      displayName: 'IsDiscontinued';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
-    };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    manufacturerName: {
-      displayName: 'ManufacturerName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     modelCode: {
       displayName: 'ModelCode';
@@ -71,11 +71,29 @@ export namespace seedVehicleModel {
       nullable: false;
       type: 'string';
     };
-    releaseYear: {
-      displayName: 'ReleaseYear';
+    modelName: {
+      displayName: 'ModelName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    seededAt: {
+      displayName: 'SeededAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +110,14 @@ export namespace seedVehicleModel {
   };
 
   /**
-   * Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness.
+   * Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly displacementCc?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,15 +129,17 @@ export namespace seedVehicleModel {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly manufacturerName: ActionParam.PrimitiveType<'string'>;
+    readonly isDiscontinued?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly modelCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly releaseYear?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly modelName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly seededAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace seedVehicleModel {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness.
+     * Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: seedVehicleModel.Params,
@@ -140,30 +164,33 @@ export namespace seedVehicleModel {
 }
 
 /**
- * Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness.
+ * Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [displacementCc]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"integer">} generation
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"string">} manufacturerName
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDiscontinued]
  * @param {ActionParam.PrimitiveType<"string">} modelCode
- * @param {ActionParam.PrimitiveType<"integer">} [releaseYear]
+ * @param {ActionParam.PrimitiveType<"string">} modelName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [seededAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface seedVehicleModel extends ActionDefinition<seedVehicleModel.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'seedVehicleModel';
-    description: 'Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness.';
+    description: 'Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active.';
     displayName: 'Seed Vehicle Model';
     modifiedEntities: {
       VehicleModel: {

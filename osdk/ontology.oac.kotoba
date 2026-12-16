@@ -2,115 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kurumavehiclecontentops.ontology
+(ontology cloud.itonami.itonamikurumaontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kuruma")
-  (:iri-base "https://itonami.cloud/ns/kuruma-vehicle-content-ops#")
+  (:iri-base "https://itonami.cloud/ns/itonami-kuruma-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kuruma-vehicle-content-ops/VehicleModel
+  (class :itonami-kuruma-ontology/VehicleModel
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/modelCode :kuruma-vehicle-content-ops/manufacturerName :kuruma-vehicle-content-ops/generation :kuruma-vehicle-content-ops/releaseYear :kuruma-vehicle-content-ops/isActive :kuruma-vehicle-content-ops/lastSyncedAt])
-    (:invariant "A VehicleModel must have a non-empty modelCode and isActive must be true for any model linked to a published ContentArticle.")
-    (:meaning "Ensures vehicle model records conform to manufacturer catalog standards and are sourced from verified feeds."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/modelCode :itonami-kuruma-ontology/modelName :itonami-kuruma-ontology/generation :itonami-kuruma-ontology/displacementCc :itonami-kuruma-ontology/isDiscontinued :itonami-kuruma-ontology/seededAt])
+    (:invariant "A VehicleModel must have a unique modelCode and cannot be marked discontinued while still linked to active ContentArticles.")
+    (:meaning "Governs the lifecycle and integrity of vehicle model records within the ontology."))
 
-  (class :kuruma-vehicle-content-ops/KeywordMapEntry
+  (class :itonami-kuruma-ontology/KeywordMapEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/keyword :kuruma-vehicle-content-ops/searchVolume :kuruma-vehicle-content-ops/difficultyScore :kuruma-vehicle-content-ops/clusterId :kuruma-vehicle-content-ops/generatedAt])
-    (:invariant "Every KeywordMapEntry must be linked to at least one SourceFeed with isVerified equal to true.")
-    (:meaning "Guarantees that keyword map entries are generated from verified sources and maintain cluster coherence."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/keyword :itonami-kuruma-ontology/clusterId :itonami-kuruma-ontology/searchVolume :itonami-kuruma-ontology/difficultyScore :itonami-kuruma-ontology/isVerified])
+    (:invariant "Every KeywordMapEntry must belong to exactly one cluster, and isVerified must be true before the entry can drive ContentArticle generation.")
+    (:meaning "Ensures keyword map entries maintain consistent clustering and verification state."))
 
-  (class :kuruma-vehicle-content-ops/ContentArticle
+  (class :itonami-kuruma-ontology/ContentArticle
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/title :kuruma-vehicle-content-ops/slug :kuruma-vehicle-content-ops/wordCount :kuruma-vehicle-content-ops/seoChecklistPassed :kuruma-vehicle-content-ops/publishedAt :kuruma-vehicle-content-ops/draftStatus])
-    (:invariant "A ContentArticle cannot transition to published status unless seoChecklistPassed is true and wordCount exceeds 800.")
-    (:meaning "Enforces quality gates before content articles become publicly visible."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/title :itonami-kuruma-ontology/slug :itonami-kuruma-ontology/bodyWordCount :itonami-kuruma-ontology/publishStatus :itonami-kuruma-ontology/publishedAt :itonami-kuruma-ontology/isAiGenerated])
+    (:invariant "A SourceFeed must have a valid feedUrl and isActive=true to participate in article verification workflows.")
+    (:meaning "Controls which source feeds are admitted into the content verification pipeline."))
 
-  (class :kuruma-vehicle-content-ops/KpiWeeklyRecord
+  (class :itonami-kuruma-ontology/SourceFeed
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/weekLabel :kuruma-vehicle-content-ops/organicSessions :kuruma-vehicle-content-ops/avgRanking :kuruma-vehicle-content-ops/articlesPublished :kuruma-vehicle-content-ops/conversionRate :kuruma-vehicle-content-ops/capturedAt])
-    (:invariant "KpiWeeklyRecord entries must form a contiguous sequence of weekLabel values with no gaps exceeding one week.")
-    (:meaning "Maintains uninterrupted weekly KPI tracking for trend analysis."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/feedUrl :itonami-kuruma-ontology/feedType :itonami-kuruma-ontology/lastVerifiedAt :itonami-kuruma-ontology/verificationDigest :itonami-kuruma-ontology/isActive])
+    (:invariant "Each KpiWeeklyRecord must have a unique weekLabel and all metric fields must be non-null at capture time.")
+    (:meaning "Governs the weekly KPI capture process and ensures data completeness."))
 
-  (class :kuruma-vehicle-content-ops/SourceFeed
+  (class :itonami-kuruma-ontology/KpiWeeklyRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/feedUrl :kuruma-vehicle-content-ops/feedType :kuruma-vehicle-content-ops/refreshIntervalHours :kuruma-vehicle-content-ops/isVerified :kuruma-vehicle-content-ops/lastVerifiedAt])
-    (:invariant "A SourceFeed must have lastVerifiedAt set within the refreshIntervalHours window or be flagged as stale.")
-    (:meaning "Manages the lifecycle of external data sources from registration through verification."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/weekLabel :itonami-kuruma-ontology/organicTraffic :itonami-kuruma-ontology/conversionRate :itonami-kuruma-ontology/articlesPublished :itonami-kuruma-ontology/capturedAt])
+    (:invariant "An ExecutionTask in validate-and-execute mode must have egressPermitted=true and a matching validationDigest before proceeding.")
+    (:meaning "Enforces governed execution modes and egress policies for operational tasks."))
 
-  (class :kuruma-vehicle-content-ops/ExecutionTask
+  (class :itonami-kuruma-ontology/ExecutionTask
     (:extends [:kotoba/Resource])
-    (:implements [:kuruma-vehicle-content-ops/DomainGovernedArtifact])
-    (:primary-key :kuruma-vehicle-content-ops/entityId)
-    (:required [:kuruma-vehicle-content-ops/entityId :kuruma-vehicle-content-ops/taskTitle :kuruma-vehicle-content-ops/phase :kuruma-vehicle-content-ops/dueDate :kuruma-vehicle-content-ops/isCompleted :kuruma-vehicle-content-ops/ownerName])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-kuruma-ontology/entityId)
+    (:required [:itonami-kuruma-ontology/entityId :itonami-kuruma-ontology/taskName :itonami-kuruma-ontology/status :itonami-kuruma-ontology/startedAt :itonami-kuruma-ontology/completedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A tracked operational task from the 90-day execution tracker, covering SEO, content, and data pipeline milestones."))
+    (:meaning "A governed execution task tracking operational workflows such as seeding, verification, and publishing."))
 
-  (relation :kuruma-vehicle-content-ops/vehicleModelHasKeywordEntries
-    (:from :kuruma-vehicle-content-ops/VehicleModel)
-    (:to :kuruma-vehicle-content-ops/KeywordMapEntry)
-    (:foreign-key :kuruma-vehicle-content-ops/entityId))
+  (relation :itonami-kuruma-ontology/vehicleModelHasKeywordEntries
+    (:from :itonami-kuruma-ontology/VehicleModel)
+    (:to :itonami-kuruma-ontology/KeywordMapEntry)
+    (:foreign-key :itonami-kuruma-ontology/entityId))
 
-  (relation :kuruma-vehicle-content-ops/keywordEntryDrivesArticle
-    (:from :kuruma-vehicle-content-ops/KeywordMapEntry)
-    (:to :kuruma-vehicle-content-ops/ContentArticle)
-    (:foreign-key :kuruma-vehicle-content-ops/entityId))
+  (relation :itonami-kuruma-ontology/keywordMapEntryDrivesArticle
+    (:from :itonami-kuruma-ontology/KeywordMapEntry)
+    (:to :itonami-kuruma-ontology/ContentArticle)
+    (:foreign-key :itonami-kuruma-ontology/entityId))
 
-  (relation :kuruma-vehicle-content-ops/sourceFeedSuppliesKeywordEntries
-    (:from :kuruma-vehicle-content-ops/SourceFeed)
-    (:to :kuruma-vehicle-content-ops/KeywordMapEntry)
-    (:foreign-key :kuruma-vehicle-content-ops/entityId))
+  (relation :itonami-kuruma-ontology/sourceFeedValidatesArticle
+    (:from :itonami-kuruma-ontology/SourceFeed)
+    (:to :itonami-kuruma-ontology/ContentArticle)
+    (:foreign-key :itonami-kuruma-ontology/entityId))
 
-  (relation :kuruma-vehicle-content-ops/sourceFeedSuppliesVehicleModels
-    (:from :kuruma-vehicle-content-ops/SourceFeed)
-    (:to :kuruma-vehicle-content-ops/VehicleModel)
-    (:foreign-key :kuruma-vehicle-content-ops/entityId))
+  (relation :itonami-kuruma-ontology/executionTaskTracksKpiCapture
+    (:from :itonami-kuruma-ontology/ExecutionTask)
+    (:to :itonami-kuruma-ontology/KpiWeeklyRecord)
+    (:foreign-key :itonami-kuruma-ontology/entityId))
 
-  (relation :kuruma-vehicle-content-ops/executionTaskTracksArticle
-    (:from :kuruma-vehicle-content-ops/ExecutionTask)
-    (:to :kuruma-vehicle-content-ops/ContentArticle)
-    (:foreign-key :kuruma-vehicle-content-ops/entityId))
+  (relation :itonami-kuruma-ontology/executionTaskSeedsVehicleModel
+    (:from :itonami-kuruma-ontology/ExecutionTask)
+    (:to :itonami-kuruma-ontology/VehicleModel)
+    (:foreign-key :itonami-kuruma-ontology/entityId))
 
-  (action :kuruma-vehicle-content-ops/seed-vehicle-model
-    (:target :kuruma-vehicle-content-ops/VehicleModel)
+  (cross-relation :itonami-kuruma-ontology/itonamiKurumaOntologyToRepositoryAnchor
+    (:from :itonami-kuruma-ontology/VehicleModel)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-kuruma-ontology/repositoryAnchorId))
+
+  (cross-relation :itonami-kuruma-ontology/itonamiKurumaOntologyToCanonicalParent
+    (:from :itonami-kuruma-ontology/VehicleModel)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-kuruma-ontology/canonicalTargetId))
+
+  (action :itonami-kuruma-ontology/seed-vehicle-model
+    (:target :itonami-kuruma-ontology/VehicleModel)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness."))
+    (:meaning "Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active."))
 
-  (action :kuruma-vehicle-content-ops/generate-keyword-cluster
-    (:target :kuruma-vehicle-content-ops/KeywordMapEntry)
+  (action :itonami-kuruma-ontology/generate-keyword-cluster
+    (:target :itonami-kuruma-ontology/KeywordMapEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed."))
+    (:meaning "Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores."))
 
-  (action :kuruma-vehicle-content-ops/publish-content-article
-    (:target :kuruma-vehicle-content-ops/ContentArticle)
+  (action :itonami-kuruma-ontology/publish-content-article
+    (:target :itonami-kuruma-ontology/ContentArticle)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions an article from draft to published status after passing the technical SEO checklist."))
+    (:meaning "Transitions a content article from draft or review status to published, recording the publishedAt timestamp."))
 
-  (action :kuruma-vehicle-content-ops/capture-weekly-kpi
-    (:target :kuruma-vehicle-content-ops/KpiWeeklyRecord)
+  (action :itonami-kuruma-ontology/verify-source-feed
+    (:target :itonami-kuruma-ontology/SourceFeed)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology."))
+    (:meaning "Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest."))
 
-  (action :kuruma-vehicle-content-ops/verify-source-feed
-    (:target :kuruma-vehicle-content-ops/SourceFeed)
+  (action :itonami-kuruma-ontology/capture-weekly-kpi
+    (:target :itonami-kuruma-ontology/KpiWeeklyRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag."))
+    (:meaning "Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics."))
+
+  (action :itonami-kuruma-ontology/initiate-execution-task
+    (:target :itonami-kuruma-ontology/ExecutionTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new execution task with validate-only or validate-and-execute mode, recording start time and egress posture."))
 
 )

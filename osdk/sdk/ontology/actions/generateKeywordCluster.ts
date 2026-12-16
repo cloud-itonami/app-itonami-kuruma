@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateKeywordCluster {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     clusterId: {
       displayName: 'ClusterId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -26,7 +32,7 @@ export namespace generateKeywordCluster {
     difficultyScore: {
       displayName: 'DifficultyScore';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'double';
     };
     egressPermitted: {
@@ -47,22 +53,34 @@ export namespace generateKeywordCluster {
       nullable: false;
       type: 'string';
     };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    isVerified: {
+      displayName: 'IsVerified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     keyword: {
       displayName: 'Keyword';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     searchVolume: {
@@ -86,14 +104,16 @@ export namespace generateKeywordCluster {
   };
 
   /**
-   * Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed.
+   * Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores.
    */
   export interface Params {
-    readonly clusterId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly clusterId: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly difficultyScore: ActionParam.PrimitiveType<'double'>;
+    readonly difficultyScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +121,15 @@ export namespace generateKeywordCluster {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly keyword: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly searchVolume: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +141,7 @@ export namespace generateKeywordCluster {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed.
+     * Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateKeywordCluster.Params,
@@ -132,21 +156,24 @@ export namespace generateKeywordCluster {
 }
 
 /**
- * Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed.
+ * Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [clusterId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} clusterId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} difficultyScore
+ * @param {ActionParam.PrimitiveType<"double">} [difficultyScore]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
  * @param {ActionParam.PrimitiveType<"string">} keyword
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} searchVolume
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace generateKeywordCluster {
 export interface generateKeywordCluster extends ActionDefinition<generateKeywordCluster.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateKeywordCluster';
-    description: 'Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed.';
+    description: 'Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores.';
     displayName: 'Generate Keyword Cluster';
     modifiedEntities: {
       KeywordMapEntry: {

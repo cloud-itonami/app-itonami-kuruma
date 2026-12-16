@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KeywordMapEntry } from './KeywordMapEntry.js';
-import type { VehicleModel } from './VehicleModel.js';
+import type { ContentArticle } from './ContentArticle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,6 +17,7 @@ import type {
 
 export namespace SourceFeed {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -25,18 +25,25 @@ export namespace SourceFeed {
     | 'feedType'
     | 'feedUrl'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'isActive'
     | 'lastVerifiedAt'
-    | 'refreshIntervalHours'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationDigest';
 
   export interface Links {
-    readonly suppliedEntries: KeywordMapEntry.ObjectSet;
-    readonly suppliedModels: VehicleModel.ObjectSet;
+    readonly validatedArticles: ContentArticle.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +89,9 @@ export namespace SourceFeed {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsActive'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +101,15 @@ export namespace SourceFeed {
     /**
      *   property status: active
      *
-     *   display name: 'RefreshIntervalHours'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly refreshIntervalHours: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,6 +122,12 @@ export namespace SourceFeed {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationDigest'
+     */
+    readonly verificationDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +158,7 @@ export interface SourceFeed extends $ObjectTypeDefinition {
     strictProps: SourceFeed.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceFeed';
-    description: 'An external data source registered in sources.edn, used to ingest vehicle specs, keyword data, or market intelligence.';
+    description: 'An external data source feed registered for content verification and ingestion.';
     displayName: 'Source Feed';
     icon: {
       type: 'blueprint';
@@ -148,19 +167,24 @@ export interface SourceFeed extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      suppliedEntries: $ObjectMetadata.Link<KeywordMapEntry, true>;
-      suppliedModels: $ObjectMetadata.Link<VehicleModel, true>;
+      validatedArticles: $ObjectMetadata.Link<ContentArticle, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +230,9 @@ export interface SourceFeed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsActive'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +242,15 @@ export interface SourceFeed extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RefreshIntervalHours'
+       *   display name: 'OntologyVerificationState'
        */
-      refreshIntervalHours: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +263,12 @@ export interface SourceFeed extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationDigest'
+       */
+      verificationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SourceFeed';
     status: 'ACTIVE';
