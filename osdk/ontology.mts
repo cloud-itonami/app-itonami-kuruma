@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kuruma under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objVehicleModel = defineObject({
   apiName: "VehicleModel",
   displayName: "Vehicle Model",
   pluralDisplayName: "Vehicle Models",
-  description: "A Japanese-market vehicle model tracked in the Kuruma catalog, sourced from seed scripts and external data feeds.",
+  description: "A registered automotive model tracked in the Itonami Kuruma catalog.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     modelCode: str(),
-    manufacturerName: str(),
+    modelName: str(),
     generation: int(),
-    releaseYear: int(),
-    isActive: bool(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    displacementCc: dbl(),
+    isDiscontinued: bool(),
+    seededAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +156,24 @@ export const objKeywordMapEntry = defineObject({
   apiName: "KeywordMapEntry",
   displayName: "Keyword Map Entry",
   pluralDisplayName: "Keyword Map Entrys",
-  description: "A single keyword-to-article mapping row from the keyword_map_seed.csv, used to drive automated article generation.",
+  description: "A single keyword-to-cluster mapping entry used for SEO and content generation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     keyword: str(),
+    clusterId: str(),
     searchVolume: int(),
     difficultyScore: dbl(),
-    clusterId: str(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,7 +183,7 @@ export const objContentArticle = defineObject({
   apiName: "ContentArticle",
   displayName: "Content Article",
   pluralDisplayName: "Content Articles",
-  description: "An auto-generated or manually curated article produced by the generate_articles.mjs pipeline for a specific keyword cluster.",
+  description: "A published or draft content article generated for the Itonami Kuruma platform.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -141,39 +191,17 @@ export const objContentArticle = defineObject({
     entityId: str(),
     title: str(),
     slug: str(),
-    wordCount: int(),
-    seoChecklistPassed: bool(),
+    bodyWordCount: int(),
+    publishStatus: str(),
     publishedAt: ts(),
-    draftStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKpiWeeklyRecord = defineObject({
-  apiName: "KpiWeeklyRecord",
-  displayName: "KPI Weekly Record",
-  pluralDisplayName: "KPI Weekly Records",
-  description: "A weekly KPI snapshot row from kpi_weekly_template.csv, tracking organic traffic, rankings, and content velocity.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    weekLabel: str(),
-    organicSessions: int(),
-    avgRanking: dbl(),
-    articlesPublished: int(),
-    conversionRate: dbl(),
-    capturedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isAiGenerated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,7 +211,7 @@ export const objSourceFeed = defineObject({
   apiName: "SourceFeed",
   displayName: "Source Feed",
   pluralDisplayName: "Source Feeds",
-  description: "An external data source registered in sources.edn, used to ingest vehicle specs, keyword data, or market intelligence.",
+  description: "An external data source feed registered for content verification and ingestion.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -191,13 +219,43 @@ export const objSourceFeed = defineObject({
     entityId: str(),
     feedUrl: str(),
     feedType: str(),
-    refreshIntervalHours: int(),
-    isVerified: bool(),
     lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verificationDigest: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKpiWeeklyRecord = defineObject({
+  apiName: "KpiWeeklyRecord",
+  displayName: "KPI Weekly Record",
+  pluralDisplayName: "KPI Weekly Records",
+  description: "A weekly key performance indicator snapshot captured for the Itonami Kuruma platform.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    weekLabel: str(),
+    organicTraffic: int(),
+    conversionRate: dbl(),
+    articlesPublished: int(),
+    capturedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,21 +265,23 @@ export const objExecutionTask = defineObject({
   apiName: "ExecutionTask",
   displayName: "Execution Task",
   pluralDisplayName: "Execution Tasks",
-  description: "A tracked operational task from the 90-day execution tracker, covering SEO, content, and data pipeline milestones.",
+  description: "A governed execution task tracking operational workflows such as seeding, verification, and publishing.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    taskTitle: str(),
-    phase: str(),
-    dueDate: ts(),
-    isCompleted: bool(),
-    ownerName: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    taskName: str(),
+    status: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -250,8 +310,8 @@ export const linkVehicleModelHasKeywordEntries = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKeywordEntryDrivesArticle = defineLink({
-  apiName: "keywordEntryDrivesArticle",
+export const linkKeywordMapEntryDrivesArticle = defineLink({
+  apiName: "keywordMapEntryDrivesArticle",
   one: {
     object: objKeywordMapEntry,
     metadata: {
@@ -264,94 +324,140 @@ export const linkKeywordEntryDrivesArticle = defineLink({
   toMany: {
     object: objContentArticle,
     metadata: {
-      apiName: "drivingKeywordEntry",
-      displayName: "drivingKeywordEntry",
-      pluralDisplayName: "drivingKeywordEntry",
+      apiName: "sourceKeywordEntry",
+      displayName: "sourceKeywordEntry",
+      pluralDisplayName: "sourceKeywordEntry",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceFeedSuppliesKeywordEntries = defineLink({
-  apiName: "sourceFeedSuppliesKeywordEntries",
+export const linkSourceFeedValidatesArticle = defineLink({
+  apiName: "sourceFeedValidatesArticle",
   one: {
     object: objSourceFeed,
     metadata: {
-      apiName: "suppliedEntries",
-      displayName: "suppliedEntries",
-      pluralDisplayName: "suppliedEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKeywordMapEntry,
-    metadata: {
-      apiName: "supplyingSourceFeed",
-      displayName: "supplyingSourceFeed",
-      pluralDisplayName: "supplyingSourceFeed",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkSourceFeedSuppliesVehicleModels = defineLink({
-  apiName: "sourceFeedSuppliesVehicleModels",
-  one: {
-    object: objSourceFeed,
-    metadata: {
-      apiName: "suppliedModels",
-      displayName: "suppliedModels",
-      pluralDisplayName: "suppliedModels",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVehicleModel,
-    metadata: {
-      apiName: "supplyingSourceFeed",
-      displayName: "supplyingSourceFeed",
-      pluralDisplayName: "supplyingSourceFeed",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkExecutionTaskTracksArticle = defineLink({
-  apiName: "executionTaskTracksArticle",
-  one: {
-    object: objExecutionTask,
-    metadata: {
-      apiName: "trackedArticles",
-      displayName: "trackedArticles",
-      pluralDisplayName: "trackedArticles",
+      apiName: "validatedArticles",
+      displayName: "validatedArticles",
+      pluralDisplayName: "validatedArticles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objContentArticle,
     metadata: {
-      apiName: "trackingTask",
-      displayName: "trackingTask",
-      pluralDisplayName: "trackingTask",
+      apiName: "validatingSourceFeed",
+      displayName: "validatingSourceFeed",
+      pluralDisplayName: "validatingSourceFeed",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkExecutionTaskTracksKpiCapture = defineLink({
+  apiName: "executionTaskTracksKpiCapture",
+  one: {
+    object: objExecutionTask,
+    metadata: {
+      apiName: "trackedKpiRecords",
+      displayName: "trackedKpiRecords",
+      pluralDisplayName: "trackedKpiRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKpiWeeklyRecord,
+    metadata: {
+      apiName: "trackingExecutionTask",
+      displayName: "trackingExecutionTask",
+      pluralDisplayName: "trackingExecutionTask",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkExecutionTaskSeedsVehicleModel = defineLink({
+  apiName: "executionTaskSeedsVehicleModel",
+  one: {
+    object: objExecutionTask,
+    metadata: {
+      apiName: "seededVehicleModels",
+      displayName: "seededVehicleModels",
+      pluralDisplayName: "seededVehicleModels",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVehicleModel,
+    metadata: {
+      apiName: "seedingExecutionTask",
+      displayName: "seedingExecutionTask",
+      pluralDisplayName: "seedingExecutionTask",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiKurumaOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiKurumaOntologyGovernedRecords",
+      displayName: "itonamiKurumaOntologyGovernedRecords",
+      pluralDisplayName: "itonamiKurumaOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVehicleModel,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiKurumaOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiKurumaOntologyDomainItems",
+      displayName: "itonamiKurumaOntologyDomainItems",
+      pluralDisplayName: "itonamiKurumaOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVehicleModel,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionSeedVehicleModel = defineCreateObjectAction({
   objectType: objVehicleModel,
   apiName: "seed-vehicle-model",
   displayName: "Seed Vehicle Model",
-  description: "Creates or upserts a vehicle model record from the seed_vehicles.mjs script output, validating model code uniqueness.",
+  description: "Creates or upserts a vehicle model record from the seed data file, setting seededAt timestamp and marking as active.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     modelCode: reqStr(),
-    manufacturerName: reqStr(),
+    modelName: reqStr(),
     generation: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -365,13 +471,13 @@ export const actionGenerateKeywordCluster = defineCreateObjectAction({
   objectType: objKeywordMapEntry,
   apiName: "generate-keyword-cluster",
   displayName: "Generate Keyword Cluster",
-  description: "Triggers the generate_keyword_map_seed.mjs pipeline to produce new keyword map entries from a source feed.",
+  description: "Generates new keyword map entries from the seed CSV, assigning cluster IDs and difficulty scores.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     keyword: reqStr(),
+    clusterId: reqStr(),
     searchVolume: reqInt(),
-    difficultyScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -384,32 +490,13 @@ export const actionPublishContentArticle = defineCreateObjectAction({
   objectType: objContentArticle,
   apiName: "publish-content-article",
   displayName: "Publish Content Article",
-  description: "Transitions an article from draft to published status after passing the technical SEO checklist.",
+  description: "Transitions a content article from draft or review status to published, recording the publishedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     title: reqStr(),
     slug: reqStr(),
-    wordCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureWeeklyKpi = defineCreateObjectAction({
-  objectType: objKpiWeeklyRecord,
-  apiName: "capture-weekly-kpi",
-  displayName: "Capture Weekly KPI",
-  description: "Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    weekLabel: reqStr(),
-    organicSessions: reqInt(),
-    avgRanking: reqDbl(),
+    bodyWordCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,13 +509,51 @@ export const actionVerifySourceFeed = defineCreateObjectAction({
   objectType: objSourceFeed,
   apiName: "verify-source-feed",
   displayName: "Verify Source Feed",
-  description: "Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag.",
+  description: "Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     feedUrl: reqStr(),
     feedType: reqStr(),
-    refreshIntervalHours: reqInt(),
+    lastVerifiedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureWeeklyKpi = defineCreateObjectAction({
+  objectType: objKpiWeeklyRecord,
+  apiName: "capture-weekly-kpi",
+  displayName: "Capture Weekly KPI",
+  description: "Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    weekLabel: reqStr(),
+    organicTraffic: reqInt(),
+    conversionRate: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionInitiateExecutionTask = defineCreateObjectAction({
+  objectType: objExecutionTask,
+  apiName: "initiate-execution-task",
+  displayName: "Initiate Execution Task",
+  description: "Creates a new execution task with validate-only or validate-and-execute mode, recording start time and egress posture.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    taskName: reqStr(),
+    status: reqStr(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

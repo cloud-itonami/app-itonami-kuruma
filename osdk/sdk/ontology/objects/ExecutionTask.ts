@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ContentArticle } from './ContentArticle.js';
+import type { KpiWeeklyRecord } from './KpiWeeklyRecord.js';
+import type { VehicleModel } from './VehicleModel.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,45 @@ import type {
 
 export namespace ExecutionTask {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
-    | 'dueDate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCompleted'
-    | 'ownerName'
-    | 'phase'
-    | 'taskTitle'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startedAt'
+    | 'status'
+    | 'taskName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly trackedArticles: ContentArticle.ObjectSet;
+    readonly seededVehicleModels: VehicleModel.ObjectSet;
+    readonly trackedKpiRecords: KpiWeeklyRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DueDate'
+     *   display name: 'CompletedAt'
      */
-    readonly dueDate: $PropType['timestamp'] | undefined;
+    readonly completedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +84,33 @@ export namespace ExecutionTask {
     /**
      *   property status: active
      *
-     *   display name: 'IsCompleted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCompleted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OwnerName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ownerName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Phase'
+     *   display name: 'StartedAt'
      */
-    readonly phase: $PropType['string'] | undefined;
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaskTitle'
+     *   display name: 'Status'
      */
-    readonly taskTitle: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskName'
+     */
+    readonly taskName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface ExecutionTask extends $ObjectTypeDefinition {
     strictProps: ExecutionTask.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExecutionTask';
-    description: 'A tracked operational task from the 90-day execution tracker, covering SEO, content, and data pipeline milestones.';
+    description: 'A governed execution task tracking operational workflows such as seeding, verification, and publishing.';
     displayName: 'Execution Task';
     icon: {
       type: 'blueprint';
@@ -146,13 +162,14 @@ export interface ExecutionTask extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      trackedArticles: $ObjectMetadata.Link<ContentArticle, true>;
+      seededVehicleModels: $ObjectMetadata.Link<VehicleModel, true>;
+      trackedKpiRecords: $ObjectMetadata.Link<KpiWeeklyRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +178,21 @@ export interface ExecutionTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DueDate'
+       *   display name: 'CompletedAt'
        */
-      dueDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +220,33 @@ export interface ExecutionTask extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCompleted'
+       *   display name: 'OntologyVerificationState'
        */
-      isCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OwnerName'
+       *   display name: 'RepositoryAnchorId'
        */
-      ownerName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Phase'
+       *   display name: 'StartedAt'
        */
-      phase: $PropertyDef<'string', 'nullable', 'single'>;
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaskTitle'
+       *   display name: 'Status'
        */
-      taskTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskName'
+       */
+      taskName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

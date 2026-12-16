@@ -17,11 +17,11 @@ export namespace captureWeeklyKpi {
       nullable: true;
       type: 'integer';
     };
-    avgRanking: {
-      displayName: 'AvgRanking';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     capturedAt: {
       displayName: 'CapturedAt';
@@ -32,7 +32,7 @@ export namespace captureWeeklyKpi {
     conversionRate: {
       displayName: 'ConversionRate';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
     };
     createdAt: {
@@ -65,11 +65,23 @@ export namespace captureWeeklyKpi {
       nullable: false;
       type: 'string';
     };
-    organicSessions: {
-      displayName: 'OrganicSessions';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    organicTraffic: {
+      displayName: 'OrganicTraffic';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,16 +104,16 @@ export namespace captureWeeklyKpi {
   };
 
   /**
-   * Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology.
+   * Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics.
    */
   export interface Params {
     readonly articlesPublished?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly avgRanking: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly conversionRate?: ActionParam.PrimitiveType<'double'> | null;
+    readonly conversionRate: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -113,7 +125,11 @@ export namespace captureWeeklyKpi {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly organicSessions: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly organicTraffic: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace captureWeeklyKpi {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology.
+     * Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureWeeklyKpi.Params,
@@ -140,22 +156,24 @@ export namespace captureWeeklyKpi {
 }
 
 /**
- * Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology.
+ * Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} [articlesPublished]
- * @param {ActionParam.PrimitiveType<"double">} avgRanking
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"double">} [conversionRate]
+ * @param {ActionParam.PrimitiveType<"double">} conversionRate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} organicSessions
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} organicTraffic
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} weekLabel
@@ -163,7 +181,7 @@ export namespace captureWeeklyKpi {
 export interface captureWeeklyKpi extends ActionDefinition<captureWeeklyKpi.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureWeeklyKpi';
-    description: 'Imports a new weekly KPI snapshot from the kpi_weekly_template.csv into the ontology.';
+    description: 'Creates a new weekly KPI record from the template data, populating traffic, conversion, and article count metrics.';
     displayName: 'Capture Weekly KPI';
     modifiedEntities: {
       KpiWeeklyRecord: {

@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VehicleModel } from './VehicleModel.js';
 import type { ContentArticle } from './ContentArticle.js';
-import type { SourceFeed } from './SourceFeed.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +18,34 @@ import type {
 
 export namespace KeywordMapEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'clusterId'
     | 'createdAt'
     | 'difficultyScore'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
+    | 'isVerified'
     | 'keyword'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'searchVolume'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly drivenArticles: ContentArticle.ObjectSet;
-    readonly supplyingSourceFeed: $SingleLinkAccessor<SourceFeed>;
     readonly vehicleModel: $SingleLinkAccessor<VehicleModel>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +85,33 @@ export namespace KeywordMapEntry {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Keyword'
      */
     readonly keyword: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +160,7 @@ export interface KeywordMapEntry extends $ObjectTypeDefinition {
     strictProps: KeywordMapEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KeywordMapEntry';
-    description: 'A single keyword-to-article mapping row from the keyword_map_seed.csv, used to drive automated article generation.';
+    description: 'A single keyword-to-cluster mapping entry used for SEO and content generation.';
     displayName: 'Keyword Map Entry';
     icon: {
       type: 'blueprint';
@@ -150,20 +169,25 @@ export interface KeywordMapEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       drivenArticles: $ObjectMetadata.Link<ContentArticle, true>;
-      supplyingSourceFeed: $ObjectMetadata.Link<SourceFeed, false>;
       vehicleModel: $ObjectMetadata.Link<VehicleModel, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +227,33 @@ export interface KeywordMapEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Keyword'
        */
       keyword: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifySourceFeed {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,8 +59,8 @@ export namespace verifySourceFeed {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -62,14 +68,20 @@ export namespace verifySourceFeed {
     lastVerifiedAt: {
       displayName: 'LastVerifiedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    refreshIntervalHours: {
-      displayName: 'RefreshIntervalHours';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,12 +95,20 @@ export namespace verifySourceFeed {
       nullable: false;
       type: 'string';
     };
+    verificationDigest: {
+      displayName: 'VerificationDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag.
+   * Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -103,21 +123,25 @@ export namespace verifySourceFeed {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastVerifiedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly refreshIntervalHours: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationDigest?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag.
+     * Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifySourceFeed.Params,
@@ -132,12 +156,13 @@ export namespace verifySourceFeed {
 }
 
 /**
- * Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag.
+ * Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -145,16 +170,18 @@ export namespace verifySourceFeed {
  * @param {ActionParam.PrimitiveType<"string">} feedType
  * @param {ActionParam.PrimitiveType<"string">} feedUrl
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
- * @param {ActionParam.PrimitiveType<"integer">} refreshIntervalHours
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastVerifiedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [verificationDigest]
  */
 export interface verifySourceFeed extends ActionDefinition<verifySourceFeed.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifySourceFeed';
-    description: 'Runs the verify_sources.cljk validation against a source feed and updates the isVerified flag.';
+    description: 'Runs verification against the source feed URL, updating lastVerifiedAt and verificationDigest.';
     displayName: 'Verify Source Feed';
     modifiedEntities: {
       SourceFeed: {

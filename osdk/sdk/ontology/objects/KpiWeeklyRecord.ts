@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ExecutionTask } from './ExecutionTask.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,7 +18,7 @@ import type {
 export namespace KpiWeeklyRecord {
   export type PropertyKeys =
     | 'articlesPublished'
-    | 'avgRanking'
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'conversionRate'
     | 'createdAt'
@@ -25,12 +26,16 @@ export namespace KpiWeeklyRecord {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'organicSessions'
+    | 'ontologyVerificationState'
+    | 'organicTraffic'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'weekLabel';
 
-  export type Links = {};
+  export interface Links {
+    readonly trackingExecutionTask: $SingleLinkAccessor<ExecutionTask>;
+  }
 
   export interface Props {
     /**
@@ -42,9 +47,9 @@ export namespace KpiWeeklyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AvgRanking'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgRanking: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,9 +95,21 @@ export namespace KpiWeeklyRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OrganicSessions'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly organicSessions: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrganicTraffic'
+     */
+    readonly organicTraffic: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +158,7 @@ export interface KpiWeeklyRecord extends $ObjectTypeDefinition {
     strictProps: KpiWeeklyRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KpiWeeklyRecord';
-    description: 'A weekly KPI snapshot row from kpi_weekly_template.csv, tracking organic traffic, rankings, and content velocity.';
+    description: 'A weekly key performance indicator snapshot captured for the Itonami Kuruma platform.';
     displayName: 'KPI Weekly Record';
     icon: {
       type: 'blueprint';
@@ -150,12 +167,14 @@ export interface KpiWeeklyRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {};
+    links: {
+      trackingExecutionTask: $ObjectMetadata.Link<ExecutionTask, false>;
+    };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -169,9 +188,9 @@ export interface KpiWeeklyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgRanking'
+       *   display name: 'CanonicalTargetId'
        */
-      avgRanking: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,9 +236,21 @@ export interface KpiWeeklyRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OrganicSessions'
+       *   display name: 'OntologyVerificationState'
        */
-      organicSessions: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrganicTraffic'
+       */
+      organicTraffic: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

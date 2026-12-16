@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishContentArticle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    bodyWordCount: {
+      displayName: 'BodyWordCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    draftStatus: {
-      displayName: 'DraftStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,17 +53,35 @@ export namespace publishContentArticle {
       nullable: false;
       type: 'string';
     };
+    isAiGenerated: {
+      displayName: 'IsAiGenerated';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    seoChecklistPassed: {
-      displayName: 'SeoChecklistPassed';
+    publishStatus: {
+      displayName: 'PublishStatus';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     slug: {
       displayName: 'Slug';
@@ -83,21 +107,17 @@ export namespace publishContentArticle {
       nullable: false;
       type: 'string';
     };
-    wordCount: {
-      displayName: 'WordCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Transitions an article from draft to published status after passing the technical SEO checklist.
+   * Transitions a content article from draft or review status to published, recording the publishedAt timestamp.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly bodyWordCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly draftStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,9 +127,15 @@ export namespace publishContentArticle {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isAiGenerated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly seoChecklistPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly publishStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly slug: ActionParam.PrimitiveType<'string'>;
 
@@ -118,14 +144,12 @@ export namespace publishContentArticle {
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wordCount: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions an article from draft to published status after passing the technical SEO checklist.
+     * Transitions a content article from draft or review status to published, recording the publishedAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishContentArticle.Params,
@@ -140,30 +164,33 @@ export namespace publishContentArticle {
 }
 
 /**
- * Transitions an article from draft to published status after passing the technical SEO checklist.
+ * Transitions a content article from draft or review status to published, recording the publishedAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} bodyWordCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [draftStatus]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAiGenerated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [seoChecklistPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [publishStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} slug
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} wordCount
  */
 export interface publishContentArticle extends ActionDefinition<publishContentArticle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishContentArticle';
-    description: 'Transitions an article from draft to published status after passing the technical SEO checklist.';
+    description: 'Transitions a content article from draft or review status to published, recording the publishedAt timestamp.';
     displayName: 'Publish Content Article';
     modifiedEntities: {
       ContentArticle: {

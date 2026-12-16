@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-kuruma
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamikurumaontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-kuruma")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 5149)
+    (:md/sha256 "cee21f0c9a29030e1ca6a5a198d35d2d006edcf654d077ec3669a67cffd3acc0"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "BUSINESS_PLAN.md")
+    (:md/role :doc)
+    (:md/bytes 5662)
+    (:md/sha256 "ee4174d29aea51a2540d2dddc7ef196b3905fd3970da4b4b39d16094db160841"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "ops/EXECUTION_TRACKER_90D.md")
+    (:md/role :doc)
+    (:md/bytes 2837)
+    (:md/sha256 "def8951735dfca2f37205aea361e5963f5552fb9a9257f280b11f11d55228a32"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "ops/KPI_DASHBOARD_SPEC.md")
+    (:md/role :spec)
+    (:md/bytes 1171)
+    (:md/sha256 "f94849fde6f1daec8de12df561a1510afdbd28bfe11f37c03cb801e2741c6b4d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "ops/TECHNICAL_SEO_CHECKLIST.md")
+    (:md/role :doc)
+    (:md/bytes 1715)
+    (:md/sha256 "ecb51a827abf1c10114b503f1d31b71bef778b528f9c1506112e6cdce7347f17"))
+
+)

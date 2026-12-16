@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KeywordMapEntry } from './KeywordMapEntry.js';
-import type { SourceFeed } from './SourceFeed.js';
+import type { ExecutionTask } from './ExecutionTask.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +20,49 @@ import type {
 
 export namespace VehicleModel {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'displacementCc'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'generation'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastSyncedAt'
-    | 'manufacturerName'
+    | 'isDiscontinued'
     | 'modelCode'
-    | 'releaseYear'
+    | 'modelName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'seededAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly keywordEntries: KeywordMapEntry.ObjectSet;
-    readonly supplyingSourceFeed: $SingleLinkAccessor<SourceFeed>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly seedingExecutionTask: $SingleLinkAccessor<ExecutionTask>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplacementCc'
+     */
+    readonly displacementCc: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +96,9 @@ export namespace VehicleModel {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsDiscontinued'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastSyncedAt'
-     */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ManufacturerName'
-     */
-    readonly manufacturerName: $PropType['string'] | undefined;
+    readonly isDiscontinued: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -101,9 +108,27 @@ export namespace VehicleModel {
     /**
      *   property status: active
      *
-     *   display name: 'ReleaseYear'
+     *   display name: 'ModelName'
      */
-    readonly releaseYear: $PropType['integer'] | undefined;
+    readonly modelName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SeededAt'
+     */
+    readonly seededAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +171,7 @@ export interface VehicleModel extends $ObjectTypeDefinition {
     strictProps: VehicleModel.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VehicleModel';
-    description: 'A Japanese-market vehicle model tracked in the Kuruma catalog, sourced from seed scripts and external data feeds.';
+    description: 'A registered automotive model tracked in the Itonami Kuruma catalog.';
     displayName: 'Vehicle Model';
     icon: {
       type: 'blueprint';
@@ -155,14 +180,16 @@ export interface VehicleModel extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       keywordEntries: $ObjectMetadata.Link<KeywordMapEntry, true>;
-      supplyingSourceFeed: $ObjectMetadata.Link<SourceFeed, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      seedingExecutionTask: $ObjectMetadata.Link<ExecutionTask, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +198,21 @@ export interface VehicleModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplacementCc'
+       */
+      displacementCc: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +246,9 @@ export interface VehicleModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsDiscontinued'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastSyncedAt'
-       */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ManufacturerName'
-       */
-      manufacturerName: $PropertyDef<'string', 'nullable', 'single'>;
+      isDiscontinued: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,9 +258,27 @@ export interface VehicleModel extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReleaseYear'
+       *   display name: 'ModelName'
        */
-      releaseYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      modelName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SeededAt'
+       */
+      seededAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
